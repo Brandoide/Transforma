@@ -11,13 +11,27 @@ struct ContentView: View {
     @State private var duplicateFilesToConfirm: [URL] = []
     @State private var showingDuplicateAlert = false
     
+    private var hasCompletedTasks: Bool {
+        manager.tasks.contains { if case .completed = $0.state { return true }; return false }
+    }
+    
+    private var hasPendingTasks: Bool {
+        manager.tasks.contains { $0.state == .pending }
+    }
+    
     var body: some View {
-        NavigationSplitView {
+        HStack(spacing: 0) {
             SidebarView(selectedFormat: $selectedFormat)
                 .onChange(of: selectedFormat) { newFormat in
                     manager.updatePendingTasksFormat(to: newFormat)
                 }
-        } detail: {
+                .frame(width: 240)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+                .padding(.leading, 16)
+                .padding(.top, 45)
+                .padding(.bottom, 16)
+                
             ZStack(alignment: .bottom) {
                 VStack(spacing: 0) {
                     // Top Header -> Apple Music Style
@@ -47,7 +61,8 @@ struct ContentView: View {
                                         .padding(.vertical, 8)
                                 }
                                 .buttonStyle(.plain)
-                                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
                                 .focusable(false)
                                 .help("Eliminar seleccionados")
                             }
@@ -58,7 +73,8 @@ struct ContentView: View {
                                     .padding(.vertical, 8)
                             }
                             .buttonStyle(.plain)
-                            .background(.thickMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
                             .focusable(false)
                             .help("Añadir archivos")
                             
@@ -68,11 +84,12 @@ struct ContentView: View {
                                     .padding(.vertical, 8)
                             }
                             .buttonStyle(.plain)
-                            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
                             .focusable(false)
                             .help("Limpiar completados")
-                            .disabled(!manager.tasks.contains(where: { if case .completed = $0.state { return true } else { return false } }))
-                            .opacity(!manager.tasks.contains(where: { if case .completed = $0.state { return true } else { return false } }) ? 0.5 : 1)
+                            .disabled(!hasCompletedTasks)
+                            .opacity(!hasCompletedTasks ? 0.5 : 1)
                         }
                         .padding(.top, 4)
                     }
@@ -139,9 +156,9 @@ struct ContentView: View {
                 // Floating Bottom Control Bar
                 HStack(spacing: 20) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(manager.customOutputDirectory == nil ? "Destino: Original" : "Destino: \(manager.customOutputDirectory!.lastPathComponent)")
+                        Text(manager.customOutputDirectory == nil ? "Destino: Carpeta Original" : "Destino: \(manager.customOutputDirectory!.lastPathComponent)")
                             .font(.headline)
-                        Text(manager.customOutputDirectory == nil ? "El sandbox de macOS pedirá permisos individuales" : "Carpeta principal acoplada")
+                        Text(manager.customOutputDirectory == nil ? "El archivo se guardará en la misma ubicación que el original" : "Carpeta principal personalizada")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -152,7 +169,8 @@ struct ContentView: View {
                             .padding(.vertical, 6)
                     }
                     .buttonStyle(.plain)
-                    .background(.regularMaterial, in: Capsule())
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
                     .focusable(false)
                     
                     Spacer()
@@ -167,20 +185,22 @@ struct ContentView: View {
                     }
                     .buttonStyle(.plain)
                     // Uso de Material en lugar de Accent Color
-                    .background(.thickMaterial, in: Capsule())
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
                     .focusable(false)
-                    .disabled(manager.tasks.filter { $0.state == .pending }.isEmpty)
-                    .opacity(manager.tasks.filter { $0.state == .pending }.isEmpty ? 0.4 : 1)
+                    .disabled(!hasPendingTasks)
+                    .opacity(!hasPendingTasks ? 0.4 : 1)
                 }
                 .padding(.horizontal, 24)
                 .padding(.vertical, 14)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
                 .shadow(color: .black.opacity(0.12), radius: 30, x: 0, y: 15)
                 .padding(.horizontal, 30)
                 .padding(.bottom, 30)
             }
 
-            .liquidGlassBackground()
+
             .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
                 handleDrop(providers: providers)
             }
@@ -202,6 +222,8 @@ struct ContentView: View {
                 }
             )
         }
+        .liquidGlassBackground()
+        .ignoresSafeArea(.all, edges: .top)
         .frame(minWidth: 800, minHeight: 500)
         .alert("Archivo ya cargado", isPresented: $showingDuplicateAlert) {
             Button("Agregar clon") {
