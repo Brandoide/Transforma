@@ -3,7 +3,7 @@ import Foundation
 enum TaskState: Equatable {
     case pending
     case inProgress
-    case completed(URL) // The output URL
+    case completed([URL]) // The output URLs
     case error(String)
     
     static func == (lhs: TaskState, rhs: TaskState) -> Bool {

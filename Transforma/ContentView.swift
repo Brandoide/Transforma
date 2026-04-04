@@ -4,7 +4,7 @@ import UniformTypeIdentifiers
 struct ContentView: View {
     @StateObject private var manager = ConversionManager()
     @State private var isTargeted = false
-    @State private var selectedFormat: Format = .png
+    @State private var selectedFormat: Format? = .png
     @State private var selection = Set<UUID>()
     
     // Duplicate checking
@@ -23,7 +23,9 @@ struct ContentView: View {
         HStack(spacing: 0) {
             SidebarView(selectedFormat: $selectedFormat)
                 .onChange(of: selectedFormat) { newFormat in
-                    manager.updatePendingTasksFormat(to: newFormat)
+                    if let format = newFormat {
+                        manager.updatePendingTasksFormat(to: format)
+                    }
                 }
                 .frame(width: 240)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -41,7 +43,7 @@ struct ContentView: View {
                                 .font(.system(size: 38, weight: .heavy, design: .rounded))
                                 .tracking(-0.5)
                             
-                            Text("Conversión a \(selectedFormat.rawValue.uppercased())")
+                            Text("Conversión a \((selectedFormat ?? .png).rawValue.uppercased())")
                                 .font(.title3)
                                 .fontWeight(.medium)
                                 .foregroundStyle(.secondary)
@@ -225,11 +227,11 @@ struct ContentView: View {
         .liquidGlassBackground()
         .ignoresSafeArea(.all, edges: .top)
         .frame(minWidth: 800, minHeight: 500)
-        .alert("Archivo ya cargado", isPresented: $showingDuplicateAlert) {
-            Button("Agregar clon") {
-                manager.addFiles(duplicateFilesToConfirm, targetFormat: selectedFormat)
-                duplicateFilesToConfirm.removeAll()
-            }
+    .alert("Archivo ya cargado", isPresented: $showingDuplicateAlert) {
+        Button("Agregar clon") {
+            manager.addFiles(duplicateFilesToConfirm, targetFormat: selectedFormat ?? .png)
+            duplicateFilesToConfirm.removeAll()
+        }
             Button("Descartar", role: .cancel) {
                 duplicateFilesToConfirm.removeAll()
             }
@@ -251,7 +253,7 @@ struct ContentView: View {
         }
         
         if !newUrls.isEmpty {
-            manager.addFiles(newUrls, targetFormat: selectedFormat)
+            manager.addFiles(newUrls, targetFormat: selectedFormat ?? .png)
         }
         
         if !duplicates.isEmpty {
@@ -322,13 +324,10 @@ struct ContentView: View {
 }
 
 struct SidebarView: View {
-    @Binding var selectedFormat: Format
+    @Binding var selectedFormat: Format?
     
     var body: some View {
-        List(selection: Binding(
-            get: { selectedFormat },
-            set: { if let newValue = $0 { selectedFormat = newValue } }
-        )) {
+        List(selection: $selectedFormat) {
             ForEach(FormatCategory.allCases) { category in
                 Section(header: Text(category.rawValue)) {
                     ForEach(category.formats) { format in

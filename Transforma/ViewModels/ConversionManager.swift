@@ -40,8 +40,8 @@ class ConversionManager: ObservableObject {
             Task {
                 do {
                     let converter = getConverter(for: task.targetFormat)
-                    let outputURL = try await converter.convert(task)
-                    updateTaskState(id: task.id, state: .completed(outputURL))
+                    let outputURLs = try await converter.convert(task)
+                    updateTaskState(id: task.id, state: .completed(outputURLs))
                 } catch let error as ConversionError {
                     updateTaskState(id: task.id, state: .error(error.localizedDescription))
                 } catch {

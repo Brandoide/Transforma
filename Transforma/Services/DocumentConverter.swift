@@ -2,7 +2,7 @@ import AppKit
 import PDFKit
 
 class DocumentConverter: ConverterProtocol {
-    func convert(_ task: ConversionTask) async throws -> URL {
+    func convert(_ task: ConversionTask) async throws -> [URL] {
         let sourceURL = task.sourceURL
         let targetFormat = task.targetFormat
         let outputDirectory = task.outputDirectory ?? sourceURL.deletingLastPathComponent()
@@ -10,7 +10,8 @@ class DocumentConverter: ConverterProtocol {
         let outputURL = outputDirectory.appendingPathComponent(fileName).appendingPathExtension(targetFormat.fileExtension)
         
         if targetFormat == .pdf {
-            return try await convertToPDF(from: sourceURL, to: outputURL)
+            let res = try await convertToPDF(from: sourceURL, to: outputURL)
+            return [res]
         }
         
         throw ConversionError.notImplementedYet(targetFormat.rawValue.uppercased())

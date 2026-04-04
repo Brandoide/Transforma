@@ -49,6 +49,7 @@ struct TaskRowView: View {
     }
     
     private func loadThumbnail() {
+        
         // Obtenemos una vista previa nativa muy optimizada con QuickLook
         let size = CGSize(width: 100, height: 100)
         let request = QLThumbnailGenerator.Request(fileAt: task.sourceURL, size: size, scale: NSScreen.main?.backingScaleFactor ?? 1, representationTypes: .thumbnail)
@@ -77,7 +78,7 @@ struct TaskRowView: View {
     private var iconColor: Color {
         switch task.state {
         case .error: return .red
-        case .completed: return .green
+        case .completed(_): return .green
         default: return .accentColor
         }
     }
@@ -87,7 +88,7 @@ struct TaskRowView: View {
         case .error(let error): return error
         case .pending: return "Conversión a \(task.targetFormat.rawValue.uppercased())"
         case .inProgress: return "Convirtiendo..."
-        case .completed: return "Completado"
+        case .completed(let urls): return urls.count > 1 ? "Completado (\(urls.count) páginas)" : "Completado"
         }
     }
     
@@ -101,7 +102,7 @@ struct TaskRowView: View {
             ProgressView()
                 .progressViewStyle(.circular)
                 .scaleEffect(0.6)
-        case .completed:
+        case .completed(_):
             Image(systemName: "checkmark.circle.fill")
                 .foregroundColor(.green)
         case .error:

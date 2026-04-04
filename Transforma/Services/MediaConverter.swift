@@ -1,55 +1,49 @@
-import AVFoundation
+import Foundation
+import CoreMedia
 
 class MediaConverter: ConverterProtocol {
-    func convert(_ task: ConversionTask) async throws -> URL {
+    func convert(_ task: ConversionTask) async throws -> [URL] {
         let sourceURL = task.sourceURL
         let targetFormat = task.targetFormat
         let outputDirectory = task.outputDirectory ?? sourceURL.deletingLastPathComponent()
         let fileName = sourceURL.deletingPathExtension().lastPathComponent
         let outputURL = outputDirectory.appendingPathComponent(fileName).appendingPathExtension(targetFormat.fileExtension)
         
-        let asset = AVURLAsset(url: sourceURL)
-        
-        let outputFileType: AVFileType
-        var presetName = AVAssetExportPresetHighestQuality
-        
-        switch targetFormat {
-        case .mp4:
-            outputFileType = .mp4
-        case .mov:
-            outputFileType = .mov
-        case .m4a:
-            outputFileType = .m4a
-            presetName = AVAssetExportPresetAppleM4A
-        default:
-            throw ConversionError.exportFailed("macOS no posee conversores AVFoundation nativos para escribir \(targetFormat.rawValue.uppercased()). Usa MP4, MOV o M4A.")
+        // Verifica si ffmpeg se agregó correctamente por el usuario
+        guard let ffmpegPath = Bundle.main.path(forResource: "ffmpeg", ofType: nil) else {
+            throw ConversionError.exportFailed("Motor FFmpeg no anclado a la aplicación. Verifica Copy Bundle Resources.")
         }
         
         if FileManager.default.fileExists(atPath: outputURL.path) {
             try? FileManager.default.removeItem(at: outputURL)
         }
         
-        guard let exportSession = AVAssetExportSession(asset: asset, presetName: presetName) else {
-            throw ConversionError.exportFailed("No se pudo iniciar AVAssetExportSession")
-        }
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: ffmpegPath)
         
-        exportSession.shouldOptimizeForNetworkUse = true
+        process.arguments = [
+            "-y",                     // Sobrescribir sin preguntar
+            "-i", sourceURL.path,     // Archivo original de entrada
+            // Al omitir codecs, FFmpeg selecciona nativamente el mejor codec para el container destino!
+            outputURL.path            // Archivo de salida
+        ]
         
-        if #available(macOS 15.0, *) {
-            try await exportSession.export(to: outputURL, as: outputFileType)
-        } else {
-            exportSession.outputURL = outputURL
-            exportSession.outputFileType = outputFileType
-            await exportSession.export()
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            process.terminationHandler = { p in
+                if p.terminationStatus == 0 {
+                    continuation.resume()
+                } else {
+                    continuation.resume(throwing: ConversionError.exportFailed("Surgió un error al transcodificar a \(targetFormat.rawValue.uppercased())"))
+                }
+            }
             
-            if let error = exportSession.error {
-                throw ConversionError.exportFailed(error.localizedDescription)
-            }
-            if exportSession.status != .completed {
-                throw ConversionError.exportFailed("La conversión falló con estado interno (\(exportSession.status.rawValue))")
+            do {
+                try process.run()
+            } catch {
+                continuation.resume(throwing: ConversionError.exportFailed("No se pudo encender el motor de conversión."))
             }
         }
         
-        return outputURL
+        return [outputURL]
     }
 }
