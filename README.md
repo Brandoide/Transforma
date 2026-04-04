@@ -1,32 +1,35 @@
-# 🦋 Transforma
+# Transforma
 
-**Transforma** es una poderosa herramienta nativa para macOS diseñada para facilitar la conversión universal de tus archivos multimedia, imágenes y documentos. Nacida con el fin de priorizar al 100% el entorno local, no tiene dependencias en la nube y procesa cada byte exclusivamente con la potencia de tu Mac.
+Transforma es una aplicación nativa, gratuita y de código abierto para macOS que te permite convertir imágenes, audios, videos y documentos de forma sencilla, sin necesidad de conexión a internet.
 
-Presentando una estética visual moderna **"Liquid Glass"** inspirada en el lenguaje de diseño de Apple Music, la aplicación logra mezclar elegancia nativa (efectos translúcidos de SwiftUI) con el poder en bruto de un motor multimedia embebido, listo para triturar los flujos de formatos más caprichosos.
+Este proyecto fue desarrollado de manera rápida ("vibecoded") y está construido sobre tecnologías open-source. Está pensado para ser directo, ligero y respetar tu privacidad al máximo: ninguna conversión sale de tu computadora.
 
----
+## Características
 
-## ✨ Características Estelares
+- **Totalmente Gratis:** Sin suscripciones, sin compras integradas.
+- **Privacidad Local:** El procesamiento se hace offline, en tu propia Mac.
+- **Multiformato nativo:** Soporta extraer imágenes de un PDF de varias páginas.
+- **Motor Multimedia Integrado:** Utiliza FFmpeg bajo el capó para que videos como MKV o WEBM simplemente funcionen.
+- **Interfaz Sencilla:** Arrastra, suelta y convierte.
 
-*   **Motor FFmpeg Inyectado:** Conversión nativa libre de errores para los contenedores web más complejos como `MKV` y `WEBM`, procesados en segundo plano sin dependencias inseguras de AVFoundation, protegiendo totalmente la RAM de tu computadora.
-*   **Fragmentación PDF Dinámica:** Soporte de inyección para diseccionar un PDF de múltiples páginas convirtiéndolo en un arreglo (`[URL]`) de imágenes independientes a toda resolución, ideal para presentaciones rápidas.
-*   **Experiencia Táctil "Liquid Glass":** Diseño modular curado milimétricamente con `SwiftUI`, ventanas sin bordes duros y uso extensivo de `ultraThinMaterials` y esquematización sin anillos de foco molestos.
-*   **Gestión Inteligente de Duplicidad:** Mecanismos de recarga rápida y soporte *Drag-and-Drop* con validación estructural.
-*   **Manejo Interno Optimizado:** Adiós a las rupturas de memoria (`EXC_BAD_ACCESS`). Transforma elimina los cuellos de botella generados por bucles de estado obsoletos y el *Hardened Runtime*.
+## Formatos Soportados
 
-## 🗃️ Formatos Universales
+- **Imágenes**: PNG, JPG, WEBP, HEIC, TIFF, BMP
+- **Video**: MP4, MOV, AVI, MKV, WEBM
+- **Audio**: MP3, AAC, WAV, FLAC, M4A
+- **Documentos**: PDF, DOCX, TXT, RTF, MD
 
-*   **Vídeo**: MP4, MOV, AVI, MKV, WEBM
-*   **Audio**: MP3, AAC, WAV, FLAC, M4A
-*   **Imagen**: PNG, JPG, WEBP, HEIC, TIFF, BMP
-*   **Documento**: PDF, DOCX, TXT, RTF, MD
+## Para Desarrolladores
 
----
+Si te interesa darle una mirada al código o aportar tu granito de arena:
 
-## 🛠️ Entorno de Construcción
+1. Clona este repositorio.
+2. Abre `Transforma.xcodeproj` utilizando Xcode.
+3. El proyecto está enfocado para correr nativamente en macOS 15.0 (Sequoia) hacia adelante.
 
-*Proyecto compatible con **macOS Sequoia (15.0)+***.
+## Créditos Open-Source
 
-1. Obtén o compila estáticamente un ejecutable binario nativo de `ffmpeg` para macOS.
-2. Únelo a `Transforma.xcodeproj` asegurándote de agregarlo a la fase de **Copy Bundle Resources** del Build.
-3. Con el Sandbox deliberadamente desactivado (para conversiones *in-place* sin prompts abusivos), compila directamente y transforma sin límites.
+Este proyecto es posible gracias al código de terceros:
+- [FFmpeg](https://ffmpeg.org/): Librería maestra responsable del éxito en las conversiones de video y audio.
+
+¡Cualquier aporte, sugerencia o *Pull Request* es bienvenido!
