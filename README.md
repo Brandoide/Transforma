@@ -2,14 +2,14 @@
 
 Transforma es una aplicación nativa, gratuita y de código abierto para macOS que te permite convertir imágenes, audios, videos y documentos de forma sencilla, sin necesidad de conexión a internet.
 
-Este proyecto fue desarrollado de manera rápida ("vibecoded") y está construido sobre tecnologías open-source. Está pensado para ser directo, ligero y respetar tu privacidad al máximo: ninguna conversión sale de tu computadora.
+Este proyecto fue desarrollado de manera rápida (Vibecodeado usando Antigravity de Google) y está construido sobre tecnologías open-source. Está pensado para ser directo, ligero y respetar tu privacidad al máximo: ninguna conversión sale de tu computadora.
 
 ## Características
 
 - **Totalmente Gratis:** Sin suscripciones, sin compras integradas.
 - **Privacidad Local:** El procesamiento se hace offline, en tu propia Mac.
 - **Multiformato nativo:** Soporta extraer imágenes de un PDF de varias páginas.
-- **Motor Multimedia Integrado:** Utiliza FFmpeg bajo el capó para que videos como MKV o WEBM simplemente funcionen.
+- **Motor Multimedia Integrado:** Utiliza FFmpeg para que videos como MKV o WEBM simplemente funcionen.
 - **Interfaz Sencilla:** Arrastra, suelta y convierte.
 
 ## Formatos Soportados
