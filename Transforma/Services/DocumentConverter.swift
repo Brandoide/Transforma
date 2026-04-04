@@ -24,7 +24,7 @@ class DocumentConverter: ConverterProtocol {
                 if sourceURL.pathExtension.lowercased() == "rtf" {
                     attrString = try NSAttributedString(url: sourceURL, options: [.documentType: NSAttributedString.DocumentType.rtf], documentAttributes: nil)
                 } else {
-                    let string = try String(contentsOf: sourceURL)
+                    let string = try String(contentsOf: sourceURL, encoding: .utf8)
                     attrString = NSAttributedString(string: string, attributes: [.font: NSFont.systemFont(ofSize: 12)])
                 }
             } catch {

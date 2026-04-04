@@ -11,6 +11,8 @@ struct ContentView: View {
     @State private var duplicateFilesToConfirm: [URL] = []
     @State private var showingDuplicateAlert = false
     
+    @AppStorage("isDarkMode") private var isDarkMode = false
+    
     private var hasCompletedTasks: Bool {
         manager.tasks.contains { if case .completed = $0.state { return true }; return false }
     }
@@ -22,8 +24,8 @@ struct ContentView: View {
     var body: some View {
         HStack(spacing: 0) {
             SidebarView(selectedFormat: $selectedFormat)
-                .onChange(of: selectedFormat) { newFormat in
-                    if let format = newFormat {
+                .onChange(of: selectedFormat) {
+                    if let format = selectedFormat {
                         manager.updatePendingTasksFormat(to: format)
                     }
                 }
@@ -54,44 +56,55 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             if !selection.isEmpty {
                                 Button(action: {
-                                    for id in selection { manager.removeTask(id: id) }
-                                    selection.removeAll()
+                                    withAnimation {
+                                        for id in selection { manager.removeTask(id: id) }
+                                        selection.removeAll()
+                                    }
                                 }) {
                                     Image(systemName: "trash")
                                         .foregroundColor(.red)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
+                                        .imageScale(.large)
+                                        .padding(4)
                                 }
-                                .buttonStyle(.plain)
-                                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
-                                .focusable(false)
+                                .buttonStyle(.glass)
+                                .buttonBorderShape(.circle)
+                                .controlSize(.extraLarge)
+                                .transition(.scale(scale: 0.8).combined(with: .opacity))
                                 .help("Eliminar seleccionados")
                             }
                             
                             Button(action: selectFilesToLoad) {
-                                Label("Añadir", systemImage: "plus")
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
+                                Image(systemName: "plus")
+                                    .imageScale(.large)
+                                    .padding(4)
                             }
-                            .buttonStyle(.plain)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
-                            .focusable(false)
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.circle)
+                            .controlSize(.extraLarge)
                             .help("Añadir archivos")
                             
                             Button(action: { manager.clearCompleted() }) {
                                 Image(systemName: "clear")
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 8)
+                                    .imageScale(.large)
+                                    .padding(4)
                             }
-                            .buttonStyle(.plain)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.15), lineWidth: 1))
-                            .focusable(false)
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.circle)
+                            .controlSize(.extraLarge)
                             .help("Limpiar completados")
                             .disabled(!hasCompletedTasks)
                             .opacity(!hasCompletedTasks ? 0.5 : 1)
+                            
+                            // Botón de Tema Oscuro
+                            Button(action: { isDarkMode.toggle() }) {
+                                Image(systemName: isDarkMode ? "moon.fill" : "sun.max.fill")
+                                    .imageScale(.large)
+                                    .padding(4)
+                            }
+                            .buttonStyle(.glass)
+                            .buttonBorderShape(.circle)
+                            .controlSize(.extraLarge)
+                            .help(isDarkMode ? "Cambiar a Modo Claro" : "Cambiar a Modo Oscuro")
                         }
                         .padding(.top, 4)
                     }
@@ -165,31 +178,16 @@ struct ContentView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    Button(action: selectOutputFolder) {
-                        Text("Cambiar")
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                    }
-                    .buttonStyle(.plain)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
-                    .focusable(false)
+                    Button("Cambiar", action: selectOutputFolder)
+                        .buttonStyle(.glass)
                     
                     Spacer()
                     
-                    Button {
+                    Button("Transformar") {
                         manager.processPendingTasks()
-                    } label: {
-                        Text("Transformar")
-                            .font(.headline)
-                            .padding(.horizontal, 24)
-                            .padding(.vertical, 10)
                     }
-                    .buttonStyle(.plain)
-                    // Uso de Material en lugar de Accent Color
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .overlay(Capsule().stroke(Color.white.opacity(0.15), lineWidth: 1))
-                    .focusable(false)
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
                     .disabled(!hasPendingTasks)
                     .opacity(!hasPendingTasks ? 0.4 : 1)
                 }
@@ -238,6 +236,7 @@ struct ContentView: View {
         } message: {
             Text("Uno o más archivos seleccionados ya existen en tu lista de tareas. ¿Estás seguro de que deseas agregarlos de nuevo para convertirlos?")
         }
+        .preferredColorScheme(isDarkMode ? .dark : .light)
     }
     
     private func handleAddFiles(_ urls: [URL]) {
@@ -329,7 +328,10 @@ struct SidebarView: View {
     var body: some View {
         List(selection: $selectedFormat) {
             ForEach(FormatCategory.allCases) { category in
-                Section(header: Text(category.rawValue)) {
+                Section(header: Text(category.rawValue)
+                                    .font(.headline)
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.primary.opacity(0.85))) {
                     ForEach(category.formats) { format in
                         Text(format.rawValue.uppercased())
                             .tag(format)
