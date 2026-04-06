@@ -7,9 +7,7 @@ Este proyecto fue desarrollado de manera rápida (Vibecodeado usando Antigravity
 ## Características
 
 - **Totalmente Gratis:** Sin suscripciones, sin compras integradas.
-- **Privacidad Local:** El procesamiento se hace offline, en tu propia Mac.
-- **Multiformato nativo:** Soporta extraer imágenes de un PDF de varias páginas.
-- **Motor Multimedia Integrado:** Utiliza FFmpeg para que videos como MKV o WEBM simplemente funcionen.
+- **Privacidad:** El procesamiento se hace offline, en tu propia Mac.
 - **Interfaz Sencilla:** Arrastra, suelta y convierte.
 
 ## Formatos Soportados
@@ -19,13 +17,7 @@ Este proyecto fue desarrollado de manera rápida (Vibecodeado usando Antigravity
 - **Audio**: MP3, AAC, WAV, FLAC, M4A
 - **Documentos**: PDF, DOCX, TXT, RTF, MD
 
-## Para Desarrolladores
 
-Si te interesa darle una mirada al código o aportar tu granito de arena:
-
-1. Clona este repositorio.
-2. Abre `Transforma.xcodeproj` utilizando Xcode.
-3. El proyecto está enfocado para correr nativamente en macOS 15.0 (Sequoia) hacia adelante.
 
 ## Créditos Open-Source
 
